@@ -1,0 +1,33 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import { chainOf, formatDate, getPosts, shorten } from '../../lib/posts';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts
+    .map((post) => ({ params: { id: post.id }, props: { post, line: chainOf(post, posts) } }))
+    .filter(({ props }) => props.line.length > 1);
+}) satisfies GetStaticPaths;
+
+const { post, line } = Astro.props;
+// Name the parents only where the line is not a simple step from the entry above.
+const branch = (i: number) => {
+  const parents = line[i].buildsOn.filter((p) => line.includes(p));
+  return parents.length === 1 && parents[0] === line[i - 1] ? [] : parents;
+};
+---
+<Base title={`Chain: ${line[0].label}`} description={`${line.length} connected posts, from first to latest.`}>
+  <h1>{line[0].label}</h1>
+  <p class="quiet">{`${line.length} posts, first to latest`}</p>
+  <ol class="chain">
+    {line.map((p, i) => (
+      <li class:list={{ here: p === post }} aria-current={p === post ? 'true' : undefined}>
+        <p class="step"><time datetime={p.date.toISOString()}>{formatDate(p.date)}</time></p>
+        <h2><a href={p.url}>{p.label}</a></h2>
+        {branch(i).length > 0 && <p class="step">Builds on {branch(i).map((b, n) => <>{n > 0 && ', '}<a href={b.url}>{b.label}</a></>)}</p>}
+        {(p.title || p.isLong) && <p>{shorten(p.text, 35)}</p>}
+      </li>
+    ))}
+  </ol>
+</Base>

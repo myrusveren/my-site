@@ -1,0 +1,30 @@
+---
+import { chainOf, formatDate, tagUrl, type Post } from '../lib/posts';
+import PostBody from './PostBody.astro';
+import PostLinks from './PostLinks.astro';
+
+interface Props {
+  post: Post;
+  posts: Post[];
+  /** True on the post's own page, false in a list. */
+  full?: boolean;
+}
+const { post, posts, full = false } = Astro.props;
+const Heading = full ? 'h1' : 'h3';
+const chain = chainOf(post, posts);
+const host = post.source && new URL(post.source).hostname.replace(/^www\./, '');
+---
+<article class="post">
+  {post.title && <Heading class="title">{full ? post.title : <a href={post.url}>{post.title}</a>}</Heading>}
+  {full && !post.title && <h1 class="visually-hidden">{post.label}</h1>}
+  {post.source && <p class="source"><a href={post.source}>{host}</a></p>}
+  <PostLinks label="Builds on" posts={post.buildsOn} />
+  <div class="body"><PostBody post={post} posts={posts} opening={!full} /></div>
+  <PostLinks label="Led to" posts={post.ledTo} />
+  <PostLinks label="Mentioned by" posts={post.mentionedBy} />
+  <p class="meta">
+    <a href={post.url} aria-label={`Permanent link, ${formatDate(post.date)}`}><time datetime={post.date.toISOString()}>{formatDate(post.date)}</time></a>
+    {chain.length > 1 && <a class="chain-link" href={`/chains/${post.id}/`}>{`Chain, ${chain.indexOf(post) + 1} of ${chain.length}`}</a>}
+    {post.tags.map((tag) => <a href={tagUrl(tag)}>{`#${tag}`}</a>)}
+  </p>
+</article>

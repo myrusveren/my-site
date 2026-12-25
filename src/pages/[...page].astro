@@ -1,0 +1,28 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../layouts/Base.astro';
+import DayList from '../components/DayList.astro';
+import { getPosts } from '../lib/posts';
+
+export const getStaticPaths = (async ({ paginate }) => paginate(await getPosts(), { pageSize: 40 })) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const posts = await getPosts();
+const first = page.currentPage === 1;
+---
+<Base home={first} title={first ? undefined : `Page ${page.currentPage}`}>
+  {first && <p class="intro">A running log about AI: links, notes and projects.</p>}
+  {posts.length === 0 && (
+    <div class="empty">
+      <p>The first post goes here.</p>
+      <p>Every post after it can build on an earlier one, so ideas can be followed from first to latest.</p>
+    </div>
+  )}
+  <DayList show={page.data} posts={posts} />
+  {page.lastPage > 1 && (
+    <nav class="pages" aria-label="Pages">
+      {page.url.prev && <a href={page.url.prev} rel="prev">Newer posts</a>}
+      {page.url.next && <a href={page.url.next} rel="next">Older posts</a>}
+    </nav>
+  )}
+</Base>

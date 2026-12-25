@@ -1,0 +1,15 @@
+---
+import type { Post } from '../lib/posts';
+
+interface Props {
+  label: string;
+  posts: Post[];
+}
+const { label, posts } = Astro.props;
+---
+{posts.length > 0 && (
+  <div class="links">
+    <span class="links-label">{label}</span>
+    <ul>{posts.map((p) => <li><a href={p.url}>{p.label}</a></li>)}</ul>
+  </div>
+)}

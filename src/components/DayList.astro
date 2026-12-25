@@ -1,0 +1,16 @@
+---
+import { formatDate, groupByDay, type Post } from '../lib/posts';
+import PostArticle from './PostArticle.astro';
+
+interface Props {
+  show: Post[];
+  posts: Post[];
+}
+const { show, posts } = Astro.props;
+---
+{groupByDay(show).map((day) => (
+  <section class="day">
+    <h2><time datetime={day.key}>{formatDate(day.date, true)}</time></h2>
+    {day.posts.map((post) => <PostArticle post={post} posts={posts} />)}
+  </section>
+))}

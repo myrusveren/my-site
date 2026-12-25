@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import { chainOf, formatDate, getPosts } from '../../lib/posts';
+
+const posts = await getPosts();
+// One line per starting post, most recently extended first.
+const chains = posts
+  .filter((p) => p.buildsOn.length === 0 && p.ledTo.length > 0)
+  .map((start) => ({ start, line: chainOf(start, posts) }))
+  .sort((a, b) => posts.indexOf(a.line.at(-1)!) - posts.indexOf(b.line.at(-1)!));
+---
+<Base title="Chains">
+  <h1>Chains</h1>
+  <p class="quiet">{chains.length ? 'Lines of posts that build on each other, by the post that started them.' : 'A chain starts when one post builds on another.'}</p>
+  <ul class="index">
+    {chains.map(({ start, line }) => (
+      <li>
+        <a href={`/chains/${start.id}/`}>{start.label}</a>{' '}
+        <span class="quiet">{`${line.length} posts, latest ${formatDate(line.at(-1)!.date)}`}</span>
+      </li>
+    ))}
+  </ul>
+</Base>

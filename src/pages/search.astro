@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Search">
+  <h1>Search</h1>
+  <form role="search">
+    <input type="search" name="q" aria-label="Search posts" placeholder="Words or #tag" autocomplete="off" autofocus />
+  </form>
+  <p class="quiet" id="status" role="status"></p>
+  <noscript><p>Search needs JavaScript. You can also browse by <a href="/tags/">tag</a>.</p></noscript>
+  <ul class="index results" id="results"></ul>
+</Base>
+
+<script>
+  interface Item { url: string; title: string; date: string; tags: string[]; text: string }
+
+  const form = document.querySelector('form')!;
+  const input = form.querySelector('input')!;
+  const status = document.querySelector('#status')!;
+  const results = document.querySelector('#results')!;
+  let index: Promise<Item[]> | undefined;
+  const load = () => (index ??= fetch('/search.json').then((r) => {
+    if (!r.ok) throw new Error(String(r.status));
+    return r.json();
+  }));
+
+  const matches = (item: Item, term: string) =>
+    term.startsWith('#')
+      ? item.tags.includes(term.slice(1))
+      : `${item.title} ${item.tags.join(' ')} ${item.text}`.toLowerCase().includes(term);
+
+  function snippet(text: string, terms: string[]) {
+    const at = Math.max(0, Math.min(...terms.map((t) => text.toLowerCase().indexOf(t)).filter((i) => i >= 0), text.length));
+    const start = at === text.length || at < 60 ? 0 : text.indexOf(' ', at - 50) + 1;
+    return `${start ? '…' : ''}${text.slice(start, start + 160)}${start + 160 < text.length ? '…' : ''}`;
+  }
+
+  async function search() {
+    const query = input.value.trim().toLowerCase();
+    const terms = query.split(/\s+/).filter((t) => t && t !== '#');
+    history.replaceState(null, '', query ? `?q=${encodeURIComponent(input.value.trim())}` : location.pathname);
+    let items: Item[];
+    try {
+      items = await load();
+    } catch {
+      index = undefined;
+      status.textContent = 'Search could not load. Check your connection and try again.';
+      return;
+    }
+    if (query !== input.value.trim().toLowerCase()) return;
+    const inTitle = (i: Item) => Number(terms.every((t) => i.title.toLowerCase().includes(t)));
+    const found = terms.length
+      ? items.filter((i) => terms.every((t) => matches(i, t))).sort((a, b) => inTitle(b) - inTitle(a))
+      : [];
+    status.textContent = !terms.length ? '' : found.length ? `${found.length} ${found.length === 1 ? 'post' : 'posts'}` : `No posts match “${input.value.trim()}”.`;
+    results.replaceChildren(
+      ...found.map((item) => {
+        const li = document.createElement('li');
+        const a = Object.assign(document.createElement('a'), { href: item.url, textContent: item.title });
+        const date = Object.assign(document.createElement('span'), { className: 'quiet', textContent: ` ${item.date}` });
+        const p = Object.assign(document.createElement('p'), { textContent: snippet(item.text, terms) });
+        li.append(a, date, p);
+        return li;
+      }),
+    );
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    search();
+  });
+  input.addEventListener('input', search);
+  const q = new URLSearchParams(location.search).get('q');
+  if (q) {
+    input.value = q;
+    search();
+  }
+</script>

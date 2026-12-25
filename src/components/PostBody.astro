@@ -1,0 +1,17 @@
+---
+import { render } from 'astro:content';
+import { shorten, type Post } from '../lib/posts';
+import PostHtml from './PostHtml.astro';
+
+interface Props {
+  post: Post;
+  posts: Post[];
+  /** Show only the opening of a long post. */
+  opening?: boolean;
+}
+const { post, posts, opening = false } = Astro.props;
+const { Content } = await render(post.entry);
+const cut = opening && post.isLong;
+---
+<PostHtml post={post} posts={posts} cut={cut} fallback={shorten(post.text, 80)}><Content /></PostHtml>
+{cut && <p class="more"><a href={post.url} aria-label={`Read more: ${post.label}`}>Read more</a></p>}

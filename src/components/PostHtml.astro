@@ -1,0 +1,29 @@
+---
+// Finishes a post's rendered HTML: puts post titles into [[links]] and cuts long posts.
+import type { Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  posts: Post[];
+  cut: boolean;
+  fallback: string;
+}
+const { post, posts, cut, fallback } = Astro.props;
+const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+let html: string = await Astro.slots.render('default');
+if (cut) {
+  const end = html.indexOf('<!--more-->');
+  html = end === -1 ? `<p>${escape(fallback)}</p>` : html.slice(0, end);
+}
+html = html
+  .replace('<!--more-->', '')
+  .replace(/(<a [^>]*href="\/posts\/([^"#]+)\/[^>]*data-post="title"[^>]*>)[\s\S]*?<\/a>/g, (all, open, id) => {
+    const target = posts.find((p) => p.id === decodeURI(id));
+    return target ? `${open}${escape(target.label)}</a>` : all;
+  })
+  // Several posts share the home page, so footnote ids need the post's name.
+  .replaceAll('user-content-', `${post.id}-`)
+  .replaceAll('footnote-label', `${post.id}-footnotes`);
+---
+<Fragment set:html={html} />

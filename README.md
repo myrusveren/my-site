@@ -1,32 +1,40 @@
-# React + TypeScript + Vite
+# my-site
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A personal blog about AI, built with [Astro](https://astro.build). Live at https://my-site-myrus.vercel.app.
 
-Currently, two official plugins are available:
+## Add a post
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Add one Markdown file to `src/content/posts/` and push it to `main`. The file name becomes the permanent link: `tiny-models.md` is published at `/posts/tiny-models/`, so avoid renaming it later.
 
-## React Compiler
+```markdown
+---
+date: 2026-01-31
+tags: [models, local]
+title: Tiny models are enough
+source: https://example.com/article
+buildsOn: [first-post, another-post]
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+The text of the post.
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Only `date` is required. Add a time (`2026-01-31 14:30`) to order posts within a day. Leave out `title` for a quick note, and `source` if you are not commenting on a link.
+
+The home page shows posts of up to 300 words in full. Longer posts get their opening and a "Read more" link.
+
+For images, put the file in `src/content/posts/images/` and write `![What it shows](./images/photo.png)`.
+
+## Connect posts
+
+- **Mention a post:** write `[[first-post]]` in the text to link to it by its title, or `[[first-post|your own words]]`. The other post then lists yours under "Mentioned by".
+- **Continue a post:** add its file name to `buildsOn`. The other post then lists yours under "Led to", and both share a chain page that runs from the first post to the latest.
+
+Use the file name without `.md`. If a link points to a post that doesn't exist, the build stops and names the file and the bad link, and the live site stays as it was.
+
+## Run it locally
+
+```sh
+npm install
+npm run dev      # preview while writing
+npm run build    # full check, same as Vercel
+```
