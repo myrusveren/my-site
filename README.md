@@ -1,6 +1,6 @@
 # my-site
 
-A personal blog about AI, built with [Astro](https://astro.build). Live at https://my-site-myrus.vercel.app.
+A personal blog about AI, built with [Astro](https://astro.build). Live at https://myrusveren.vercel.app.
 
 ## Add a post
 
